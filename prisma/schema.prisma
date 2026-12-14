@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AssessmentType {
+  DIAGNOSTIC
+  PRACTICE
+  REINFORCEMENT
+}
+
+model Student {
+  id          String       @id @default(uuid()) @db.Uuid
+  firstName   String
+  lastName    String
+  email       String       @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  assessments Assessment[]
+
+  @@index([firstName, lastName])
+}
+
+model Topic {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  description String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  assessments Assessment[]
+
+  @@index([createdAt])
+}
+
+model Assessment {
+  id        String         @id @default(uuid()) @db.Uuid
+  studentId String         @db.Uuid
+  topicId   String         @db.Uuid
+  score     Int
+  type      AssessmentType
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  student   Student        @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  topic     Topic          @relation(fields: [topicId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([studentId])
+  @@index([topicId])
+  @@index([createdAt])
+}
