@@ -60,7 +60,7 @@ Reejecutar el seed no borra datos ni modifica registros existentes (`update: {}`
 
 Las pruebas Vitest + Supertest cubren los seis endpoints, conteos y datos del seed, orden, relaciones incluidas, UUID inválido, registros inexistentes, ruta desconocida, JSON mal formado, CORS y errores internos sin filtrar detalles. No abren un servidor HTTP.
 
-**Limitación del entorno actual:** la ejecución de `npm test` se detiene en el setup global con Prisma `P1000` porque la autenticación de la URL de ejemplo no es válida en el PostgreSQL local. No se ejecutaron los casos de integración y no se afirma que hayan pasado. Tampoco se instalaron herramientas ni se sustituyeron credenciales.
+**Verificación local (2026-12-14):** con PostgreSQL 18 en el puerto `5433`, las migraciones se aplicaron correctamente y el seed mantuvo 10 estudiantes, 5 temas y 50 evaluaciones después de dos ejecuciones. `npm run test:backend` pasó 3 archivos y 19 pruebas; `npm run test` completó además las 18 pruebas del frontend. La API respondió correctamente en `/api/health` y `/api/students`.
 
 ## Endpoints
 
