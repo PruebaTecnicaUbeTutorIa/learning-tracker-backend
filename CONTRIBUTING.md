@@ -37,14 +37,15 @@ feature/xavier-course-analytics
 
 Trabaja principalmente dentro de tu funcionalidad:
 
-| Tarea                    | Ubicación principal                                                       |
-| ------------------------ | ------------------------------------------------------------------------- |
-| Búsqueda de estudiantes  | `frontend/src/features/students/`                                         |
-| Creación de evaluaciones | `backend/src/modules/assessments/` y `frontend/src/features/assessments/` |
-| Recomendaciones          | Nuevo módulo backend y `frontend/src/features/recommendations/`           |
-| Estadísticas             | Nuevo módulo backend y `frontend/src/features/analytics/`                 |
+| Tarea                    | Ubicación principal                  |
+| ------------------------ | ------------------------------------ |
+| Creación de evaluaciones | `src/modules/assessments/`           |
+| Recomendaciones          | Nuevo `src/modules/recommendations/` |
+| Estadísticas             | Nuevo `src/modules/analytics/`       |
 
-Reutiliza los mecanismos existentes: cliente Prisma, respuestas y errores HTTP, validación Zod, cliente Fetch, hook de consultas, componentes de estado y estilos. El registro de rutas es el único punto compartido que debería necesitar una línea adicional para un módulo nuevo.
+La búsqueda de estudiantes y las interfaces correspondientes se desarrollan en el repositorio independiente `learning-tracker-frontend`.
+
+Reutiliza los mecanismos existentes: cliente Prisma, respuestas y errores HTTP y validación Zod. El registro de rutas es el único punto compartido que debería necesitar una línea adicional para un módulo nuevo.
 
 No crees capas, utilidades genéricas o abstracciones para un único caso simple. No dejes archivos vacíos, pseudocódigo de otra funcionalidad ni código comentado sin propósito.
 
@@ -137,7 +138,7 @@ npm run test
 npm run build
 ```
 
-Puedes usar `npm run test:frontend` y `npm run test:backend` para aislar un problema, pero el PR debe incluir el resultado de las cuatro comprobaciones completas. También puedes ejecutar `npm run format` y revisar el formato con `npm run format:check`.
+El PR debe incluir el resultado de las cuatro comprobaciones completas. También puedes ejecutar `npm run format` y revisar el formato con `npm run format:check`.
 
 Escribe pruebas para el comportamiento observable de tu cambio y para los casos límite que la regla menciona. No elimines pruebas existentes para obtener un resultado verde. Si una comprobación no puede ejecutarse, informa el motivo exacto; nunca declares éxito sin evidencia.
 

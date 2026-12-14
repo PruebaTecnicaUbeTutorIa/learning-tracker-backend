@@ -50,7 +50,7 @@ Confirma la rama con `git branch --show-current`. No cambies archivos antes de v
 ```bash
 git status
 git diff
-git add frontend/src/features/students/
+git add src/modules/assessments/
 git commit -m "feat(frontend): add student search"
 ```
 

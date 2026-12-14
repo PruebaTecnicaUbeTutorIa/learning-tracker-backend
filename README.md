@@ -53,14 +53,14 @@ Reejecutar el seed no borra datos ni modifica registros existentes (`update: {}`
 
    ```bash
    npm run db:generate
-   npm run test:backend
+   npm run test
    ```
 
 > **La limpieza es destructiva sólo para `learning_tracker_test`.** El setup global exige `NODE_ENV=test`, una URL PostgreSQL válida y el pathname exacto `/learning_tracker_test`. Recién después ejecuta `migrate deploy`, elimina los datos de prueba y corre el seed. Los workers asignan `TEST_DATABASE_URL` a `DATABASE_URL` antes de importar la app; no existe fallback a desarrollo.
 
 Las pruebas Vitest + Supertest cubren los seis endpoints, conteos y datos del seed, orden, relaciones incluidas, UUID inválido, registros inexistentes, ruta desconocida, JSON mal formado, CORS y errores internos sin filtrar detalles. No abren un servidor HTTP.
 
-**Verificación local (2026-12-14):** con PostgreSQL 18 en el puerto `5433`, las migraciones se aplicaron correctamente y el seed mantuvo 10 estudiantes, 5 temas y 50 evaluaciones después de dos ejecuciones. `npm run test:backend` pasó 3 archivos y 19 pruebas; `npm run test` completó además las 18 pruebas del frontend. La API respondió correctamente en `/api/health` y `/api/students`.
+**Verificación local (2026-12-14):** con PostgreSQL 18 en el puerto `5433`, las migraciones se aplicaron correctamente y el seed mantuvo 10 estudiantes, 5 temas y 50 evaluaciones después de dos ejecuciones. `npm run test` pasó 3 archivos y 19 pruebas en este repositorio. La API respondió correctamente en `/api/health` y `/api/students`.
 
 ## Endpoints
 
@@ -75,7 +75,7 @@ Las pruebas Vitest + Supertest cubren los seis endpoints, conteos y datos del se
 
 Las respuestas exitosas usan `{ "data": ... }`. Los errores usan `{ "error": { "code", "message", "details?" } }` y códigos `VALIDATION_ERROR`, `INVALID_JSON`, `ROUTE_NOT_FOUND`, `NOT_FOUND` o `INTERNAL_ERROR`. Los mensajes de API están en inglés y los errores inesperados no exponen internals.
 
-No hay endpoints de creación, búsqueda, recomendaciones ni estadísticas. Los ejemplos completos están en [`../docs/API.md`](../docs/API.md).
+No hay endpoints de creación, búsqueda, recomendaciones ni estadísticas. Los ejemplos completos están en [`docs/API.md`](docs/API.md).
 
 ## Módulos y decisiones
 
