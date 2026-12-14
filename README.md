@@ -4,9 +4,9 @@ API de solo lectura para consultar estudiantes, temas y evaluaciones. Usa Expres
 
 ## Puesta en marcha
 
-Requisitos: Node.js compatible con el `package.json` raíz, npm y un servidor PostgreSQL local accesible. El proyecto no usa Docker.
+Requisitos: Node.js 22.12 o superior, npm y un servidor PostgreSQL local accesible. Este repositorio es independiente del frontend y no usa Docker.
 
-1. Desde la raíz del repositorio, copiá `backend/.env.example` como `backend/.env` y reemplazá `YOUR_PASSWORD` por la contraseña local.
+1. Desde la raíz de este repositorio, copiá `.env.example` como `.env` y reemplazá `YOUR_PASSWORD` por la contraseña local.
 2. Creá el usuario y las dos bases con `psql` o pgAdmin, adaptando la contraseña:
 
    ```sql
@@ -22,7 +22,7 @@ Requisitos: Node.js compatible con el `package.json` raíz, npm y un servidor Po
    npm run db:generate
    npm run db:migrate
    npm run db:seed
-   npm run dev:backend
+   npm run dev
    ```
 
 La API queda en `http://localhost:3000/api`. `db:migrate` usa `prisma migrate dev`; la migración inicial incluida también puede aplicarse en testing con `prisma migrate deploy`.
@@ -47,8 +47,8 @@ Reejecutar el seed no borra datos ni modifica registros existentes (`update: {}`
 
 ## Pruebas y seguridad de la base
 
-1. Copiá `backend/.env.example` como `backend/.env` para disponer de las variables comunes.
-2. Copiá `backend/.env.test.example` como `backend/.env.test`, configurá una contraseña válida y mantené `NODE_ENV=test`.
+1. Copiá `.env.example` como `.env` para disponer de las variables comunes.
+2. Copiá `.env.test.example` como `.env.test`, configurá una contraseña válida y mantené `NODE_ENV=test`.
 3. Verificá que el usuario tenga permisos sobre `learning_tracker_test` y ejecutá desde la raíz:
 
    ```bash
@@ -91,6 +91,6 @@ No hay endpoints de creación, búsqueda, recomendaciones ni estadísticas. Los 
 
 ## Scripts
 
-Desde `backend/` podés ejecutar `npm run dev`, `db:generate`, `db:migrate`, `db:seed`, `lint`, `typecheck`, `test`, `build` y `start`. Desde la raíz están disponibles los equivalentes `dev:backend`, `test:backend` y los scripts compartidos documentados en el README principal.
+Desde la raíz de este repositorio podés ejecutar `npm run dev`, `db:generate`, `db:migrate`, `db:seed`, `lint`, `typecheck`, `test`, `format`, `format:check`, `build` y `start`. No se necesita npm workspaces ni otro repositorio para instalar o comprobar el backend.
 
 `npm run build` genera `dist/server.js`, que es el archivo utilizado por `npm start`. El cliente Prisma se genera en `src/generated/prisma` y está ignorado por Git; ejecutá `db:generate` después de instalar o cambiar el schema.
