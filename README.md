@@ -2,6 +2,8 @@
 
 API de solo lectura para consultar estudiantes, temas y evaluaciones. Usa Express, TypeScript estricto, Zod, Prisma 7 y PostgreSQL; expone la aplicación sin abrir el puerto para que Supertest pueda probarla directamente.
 
+Para instalar y ejecutar frontend y backend juntos desde cero, seguí la [guía central de inicio local](https://github.com/PruebaTecnicaUbeTutorIa/learning-tracker-docs#learning-tracker--guía-de-inicio-local).
+
 ## Puesta en marcha
 
 Requisitos: Node.js 22.12 o superior, npm y un servidor PostgreSQL local accesible. Este repositorio es independiente del frontend y no usa Docker.
