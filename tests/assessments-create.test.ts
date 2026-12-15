@@ -124,6 +124,41 @@ describe('POST /api/assessments', () => {
     });
   });
 
+  it('ignores extra fields and persists only validated assessment fields', async () => {
+    const customId = '99999999-1111-4111-8111-999999999999';
+    const response = await request(app)
+      .post('/api/assessments')
+      .send({
+        id: customId,
+        studentId,
+        topicId,
+        score: 72,
+        type: 'PRACTICE',
+      })
+      .expect(201);
+
+    const { data } = response.body as CreatedAssessmentResponse;
+    createdIds.push(data.id);
+
+    expect(data.id).not.toBe(customId);
+    expect(data.score).toBe(72);
+  });
+
+  it('rejects malformed JSON on POST /api/assessments with 400 INVALID_JSON', async () => {
+    const response = await request(app)
+      .post('/api/assessments')
+      .set('Content-Type', 'application/json')
+      .send('{"studentId":')
+      .expect(400);
+
+    expect(response.body).toEqual({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Invalid JSON body',
+      },
+    });
+  });
+
   it('returns 404 NOT_FOUND when the student does not exist', async () => {
     const response = await request(app)
       .post('/api/assessments')
