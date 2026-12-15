@@ -27,16 +27,17 @@ Los errores de validación pueden incluir `error.details` con los campos detecta
 
 ## Resumen
 
-| Método     | Ruta               | Éxito | Errores previstos |
-| ---------- | ------------------ | ----- | ----------------- |
-| GET        | `/health`          | 200   | —                 |
-| GET        | `/students`        | 200   | 500               |
-| GET        | `/students/:id`    | 200   | 400, 404, 500     |
-| GET        | `/topics`          | 200   | 500               |
-| GET        | `/assessments`     | 200   | 500               |
-| GET        | `/assessments/:id` | 200   | 400, 404, 500     |
-| POST       | `/assessments`     | 201   | 400, 404, 500     |
-| Cualquiera | Ruta no registrada | —     | 404               |
+| Método     | Ruta                            | Éxito | Errores previstos |
+| ---------- | ------------------------------- | ----- | ----------------- |
+| GET        | `/health`                       | 200   | —                 |
+| GET        | `/students`                     | 200   | 500               |
+| GET        | `/students/:id`                 | 200   | 400, 404, 500     |
+| GET        | `/students/:id/recommendations` | 200   | 400, 404, 500     |
+| GET        | `/topics`                       | 200   | 500               |
+| GET        | `/assessments`                  | 200   | 500               |
+| GET        | `/assessments/:id`              | 200   | 400, 404, 500     |
+| POST       | `/assessments`                  | 201   | 400, 404, 500     |
+| Cualquiera | Ruta no registrada              | —     | 404               |
 
 No existen todavía endpoints PUT, PATCH o DELETE.
 
@@ -88,6 +89,55 @@ Una colección vacía devuelve `200` con `{ "data": [] }`.
 
 - UUID con formato inválido: `400 VALIDATION_ERROR`.
 - UUID válido sin registro: `404 NOT_FOUND`, mensaje `Student not found`.
+
+### Recomendaciones académicas
+
+`GET /api/students/:id/recommendations` analiza el desempeño del estudiante con reglas de negocio (sin IA ni servicios externos) y devuelve una recomendación por cada tema, incluidos los temas sin evaluaciones. Los temas se ordenan por fecha de creación, igual que `/api/topics`.
+
+Por cada tema, el promedio de sus evaluaciones se calcula **sin redondear** y se usa tal cual para clasificar:
+
+| `level`               | `levelLabel`        | Regla                              | Recomendación                                                          |
+| --------------------- | ------------------- | ---------------------------------- | ---------------------------------------------------------------------- |
+| `NEEDS_REINFORCEMENT` | `Requiere refuerzo` | promedio < 60                      | Revisar los fundamentos del tema y realizar ejercicios guiados.        |
+| `NEEDS_PRACTICE`      | `Requiere práctica` | 60 ≤ promedio < 80                 | Realizar actividades adicionales para consolidar los conocimientos.    |
+| `ADEQUATE_MASTERY`    | `Dominio adecuado`  | promedio ≥ 80                      | Continuar con actividades de mayor complejidad.                        |
+| `NO_EVIDENCE`         | `Sin evidencia`     | sin evaluaciones (`average: null`) | Realizar una evaluación diagnóstica para identificar el nivel inicial. |
+
+La ausencia de evaluaciones nunca se interpreta como cero: `average` es `null`. Un promedio de `59.99` sigue siendo `NEEDS_REINFORCEMENT`.
+
+```json
+{
+  "data": {
+    "studentId": "10000000-0000-4000-8000-000000000001",
+    "topics": [
+      {
+        "topicId": "20000000-0000-4000-8000-000000000001",
+        "topicName": "Variables y tipos de datos",
+        "assessmentCount": 2,
+        "average": 62.5,
+        "level": "NEEDS_PRACTICE",
+        "levelLabel": "Requiere práctica",
+        "recommendation": "Realizar actividades adicionales para consolidar los conocimientos."
+      },
+      {
+        "topicId": "20000000-0000-4000-8000-000000000005",
+        "topicName": "Funciones",
+        "assessmentCount": 0,
+        "average": null,
+        "level": "NO_EVIDENCE",
+        "levelLabel": "Sin evidencia",
+        "recommendation": "Realizar una evaluación diagnóstica para identificar el nivel inicial."
+      }
+    ]
+  }
+}
+```
+
+Ejemplo: `curl http://localhost:3000/api/students/10000000-0000-4000-8000-000000000001/recommendations`.
+
+- UUID con formato inválido: `400 VALIDATION_ERROR`.
+- UUID válido sin registro: `404 NOT_FOUND`, mensaje `Student not found`.
+- Un estudiante sin evaluaciones responde `200` con todos los temas en `NO_EVIDENCE`.
 
 ## Temas
 
