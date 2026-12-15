@@ -36,9 +36,10 @@ Los errores de validación pueden incluir `error.details` con los campos detecta
 | GET        | `/topics`                       | 200   | 500               |
 | GET        | `/assessments`                  | 200   | 500               |
 | GET        | `/assessments/:id`              | 200   | 400, 404, 500     |
+| POST       | `/assessments`                  | 201   | 400, 404, 500     |
 | Cualquiera | Ruta no registrada              | —     | 404               |
 
-No existen todavía endpoints POST, PUT, PATCH o DELETE.
+No existen todavía endpoints PUT, PATCH o DELETE.
 
 ## Health
 
@@ -199,6 +200,62 @@ Los valores de `type` son `DIAGNOSTIC`, `PRACTICE` y `REINFORCEMENT`; `score` es
 
 - UUID inválido: `400 VALIDATION_ERROR`.
 - Registro inexistente: `404 NOT_FOUND`, mensaje `Assessment not found`.
+
+### Crear
+
+`POST /api/assessments` registra una nueva evaluación académica en PostgreSQL y devuelve HTTP `201` con el registro creado e información relacionada del estudiante y del tema.
+
+Campos obligatorios del cuerpo JSON:
+
+- `studentId`: UUID de un estudiante existente.
+- `topicId`: UUID de un tema existente.
+- `score`: número entero entre `0` y `100` inclusive.
+- `type`: `DIAGNOSTIC`, `PRACTICE` o `REINFORCEMENT`.
+
+Ejemplo de solicitud:
+
+```json
+{
+  "studentId": "10000000-0000-4000-8000-000000000001",
+  "topicId": "20000000-0000-4000-8000-000000000001",
+  "score": 85,
+  "type": "PRACTICE"
+}
+```
+
+Ejemplo de respuesta (`201 Created`):
+
+```json
+{
+  "data": {
+    "id": "30000000-0000-4000-8000-000000000051",
+    "studentId": "10000000-0000-4000-8000-000000000001",
+    "topicId": "20000000-0000-4000-8000-000000000001",
+    "score": 85,
+    "type": "PRACTICE",
+    "createdAt": "2026-12-15T02:00:00.000Z",
+    "updatedAt": "2026-12-15T02:00:00.000Z",
+    "student": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "firstName": "Valentina",
+      "lastName": "Navarro",
+      "email": "valentina.navarro@example.com"
+    },
+    "topic": {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "Variables y tipos de datos",
+      "description": "Declaración de variables y uso de tipos de datos primitivos."
+    }
+  }
+}
+```
+
+Errores previstos:
+
+- Campos ausentes, UUID inválido, tipo inválido o `score` fuera de `0..100`: `400 VALIDATION_ERROR`.
+- Cuerpo JSON mal formado: `400 INVALID_JSON`.
+- Estudiante inexistente: `404 NOT_FOUND`, mensaje `Student not found`.
+- Tema inexistente: `404 NOT_FOUND`, mensaje `Topic not found`.
 
 ## Errores generales
 
