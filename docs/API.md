@@ -30,7 +30,7 @@ Los errores de validación pueden incluir `error.details` con los campos detecta
 | Método     | Ruta                            | Éxito | Errores previstos |
 | ---------- | ------------------------------- | ----- | ----------------- |
 | GET        | `/health`                       | 200   | —                 |
-| GET        | `/students?search=termino`      | 200   | 400, 500          |
+| GET        | `/students`                     | 200   | 400, 500          |
 | GET        | `/students/:id`                 | 200   | 400, 404, 500     |
 | GET        | `/students/:id/recommendations` | 200   | 400, 404, 500     |
 | GET        | `/topics`                       | 200   | 500               |
