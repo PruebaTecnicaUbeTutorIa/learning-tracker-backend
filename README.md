@@ -69,7 +69,7 @@ Las pruebas Vitest + Supertest cubren los seis endpoints, conteos y datos del se
 | Método | Ruta                   | Resultado                                                  |
 | ------ | ---------------------- | ---------------------------------------------------------- |
 | GET    | `/api/health`          | `{ "data": { "status": "ok" } }`.                          |
-| GET    | `/api/students`        | Estudiantes ordenados por nombre y apellido.               |
+| GET    | `/api/students`        | Estudiantes ordenados por nombre y apellido; admite `?search=termino` por nombre, apellido o correo (sin distinguir mayúsculas). |
 | GET    | `/api/students/:id`    | Un estudiante por UUID.                                    |
 | GET    | `/api/topics`          | Temas ordenados por fecha de creación.                     |
 | GET    | `/api/assessments`     | Evaluaciones por fecha descendente, con estudiante y tema. |
@@ -77,7 +77,7 @@ Las pruebas Vitest + Supertest cubren los seis endpoints, conteos y datos del se
 
 Las respuestas exitosas usan `{ "data": ... }`. Los errores usan `{ "error": { "code", "message", "details?" } }` y códigos `VALIDATION_ERROR`, `INVALID_JSON`, `ROUTE_NOT_FOUND`, `NOT_FOUND` o `INTERNAL_ERROR`. Los mensajes de API están en inglés y los errores inesperados no exponen internals.
 
-No hay endpoints de creación, búsqueda, recomendaciones ni estadísticas. Los ejemplos completos están en [`docs/API.md`](docs/API.md).
+No hay endpoints de creación ni estadísticas. El listado de estudiantes admite búsqueda opcional por nombre, apellido y correo; los ejemplos completos están en [`docs/API.md`](docs/API.md).
 
 ## Módulos y decisiones
 
