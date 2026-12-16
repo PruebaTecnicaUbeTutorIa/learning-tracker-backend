@@ -108,13 +108,22 @@ describe('students endpoints', () => {
   it.each([
     ['first name', 'valentina', studentId],
     ['last name', 'NAVARRO', studentId],
-    ['email', 'EXAMPLE.COM', studentId],
+    ['email', 'valentina.navarro@', studentId],
   ])('searches students by %s without case sensitivity', async (_field, search, expectedId) => {
     const response = await request(app).get('/api/students').query({ search }).expect(200);
     const students = (response.body as { data: Student[] }).data;
 
-    expect(students.map(({ id }) => id)).toContain(expectedId);
+    expect(students.map(({ id }) => id)).toEqual([expectedId]);
   });
+
+  it.each(['%', '_', '\\', 'valentina_'])(
+    'treats LIKE wildcard %s as literal text',
+    async (search) => {
+      const response = await request(app).get('/api/students').query({ search }).expect(200);
+
+      expect(response.body).toEqual({ data: [] });
+    },
+  );
 
   it('trims external spaces from the search term', async () => {
     const response = await request(app)
