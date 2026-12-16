@@ -105,6 +105,65 @@ describe('students endpoints', () => {
     );
   });
 
+  it.each([
+    ['first name', 'valentina', studentId],
+    ['last name', 'NAVARRO', studentId],
+    ['email', 'valentina.navarro@', studentId],
+  ])('searches students by %s without case sensitivity', async (_field, search, expectedId) => {
+    const response = await request(app).get('/api/students').query({ search }).expect(200);
+    const students = (response.body as { data: Student[] }).data;
+
+    expect(students.map(({ id }) => id)).toEqual([expectedId]);
+  });
+
+  it.each(['%', '_', '\\', 'valentina_'])(
+    'treats LIKE wildcard %s as literal text',
+    async (search) => {
+      const response = await request(app).get('/api/students').query({ search }).expect(200);
+
+      expect(response.body).toEqual({ data: [] });
+    },
+  );
+
+  it('trims external spaces from the search term', async () => {
+    const response = await request(app)
+      .get('/api/students')
+      .query({ search: '  Valentina  ' })
+      .expect(200);
+
+    expect((response.body as { data: Student[] }).data.map(({ id }) => id)).toEqual([studentId]);
+  });
+
+  it('returns an empty list when no student matches', async () => {
+    const response = await request(app)
+      .get('/api/students')
+      .query({ search: 'no-such-student' })
+      .expect(200);
+
+    expect(response.body).toEqual({ data: [] });
+  });
+
+  it.each([undefined, '', '   '])('keeps the existing list when search is %s', async (search) => {
+    const response = await request(app)
+      .get('/api/students')
+      .query(search === undefined ? {} : { search })
+      .expect(200);
+    const students = (response.body as { data: Student[] }).data;
+
+    expect(students).toHaveLength(10);
+    expect(students.map(({ firstName, lastName }) => `${firstName}|${lastName}`)).toEqual(
+      students.map(({ firstName, lastName }) => `${firstName}|${lastName}`).sort(),
+    );
+  });
+
+  it('rejects repeated search parameters', async () => {
+    const response = await request(app)
+      .get('/api/students?search=Valentina&search=Mateo')
+      .expect(400);
+
+    expect(response.body).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
+  });
+
   it('returns an existing student', async () => {
     const response = await request(app).get(`/api/students/${studentId}`).expect(200);
 
