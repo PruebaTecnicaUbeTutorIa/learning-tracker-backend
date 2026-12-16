@@ -1,13 +1,19 @@
 import { prisma } from '../../database/prisma.js';
 
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
 export function listStudents(search?: string) {
+  const escapedSearch = search ? escapeLikePattern(search) : undefined;
+
   return prisma.student.findMany({
-    where: search
+    where: escapedSearch
       ? {
           OR: [
-            { firstName: { contains: search, mode: 'insensitive' } },
-            { lastName: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
+            { firstName: { contains: escapedSearch, mode: 'insensitive' } },
+            { lastName: { contains: escapedSearch, mode: 'insensitive' } },
+            { email: { contains: escapedSearch, mode: 'insensitive' } },
           ],
         }
       : undefined,
