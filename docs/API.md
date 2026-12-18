@@ -30,7 +30,7 @@ Los errores de validación pueden incluir `error.details` con los campos detecta
 | Método     | Ruta                            | Éxito | Errores previstos |
 | ---------- | ------------------------------- | ----- | ----------------- |
 | GET        | `/health`                       | 200   | —                 |
-| GET        | `/students`                     | 200   | 500               |
+| GET        | `/students`                     | 200   | 400, 500          |
 | GET        | `/students/:id`                 | 200   | 400, 404, 500     |
 | GET        | `/students/:id/recommendations` | 200   | 400, 404, 500     |
 | GET        | `/topics`                       | 200   | 500               |
@@ -64,7 +64,9 @@ Ejemplo: `curl http://localhost:3000/api/health`.
 
 ### Listar
 
-`GET /api/students` devuelve todos los estudiantes en orden alfabético por nombre y apellido.
+`GET /api/students` devuelve todos los estudiantes en orden alfabético por nombre y apellido. El parámetro opcional `search` busca coincidencias parciales en nombre, apellido y correo electrónico; no distingue mayúsculas de minúsculas y recorta espacios al inicio y al final. Si se omite o queda vacío, devuelve el listado completo.
+
+Ejemplo: `GET /api/students?search=valentina`. Una búsqueda sin coincidencias devuelve `200` con `{ "data": [] }`. Un valor de `search` que no sea una cadena devuelve `400 VALIDATION_ERROR`.
 
 ```json
 {

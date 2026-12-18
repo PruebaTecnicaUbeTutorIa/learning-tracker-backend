@@ -2,11 +2,19 @@ import type { NextFunction, Request, Response } from 'express';
 import { AppError } from '../../utils/app-error.js';
 import { sendData } from '../../utils/api-response.js';
 import { findStudent, listStudents } from './students.service.js';
-import { studentParamsSchema } from './students.validator.js';
+import { studentListQuerySchema, studentParamsSchema } from './students.validator.js';
 
-export async function getStudents(_request: Request, response: Response, next: NextFunction) {
+export async function getStudents(request: Request, response: Response, next: NextFunction) {
+  const parsedQuery = studentListQuerySchema.safeParse(request.query);
+  if (!parsedQuery.success) {
+    next(
+      new AppError(400, 'VALIDATION_ERROR', 'Invalid student query', parsedQuery.error.flatten()),
+    );
+    return;
+  }
+
   try {
-    sendData(response, await listStudents());
+    sendData(response, await listStudents(parsedQuery.data.search));
   } catch (error) {
     next(error);
   }
