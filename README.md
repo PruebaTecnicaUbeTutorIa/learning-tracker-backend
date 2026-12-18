@@ -66,18 +66,19 @@ Las pruebas Vitest + Supertest cubren los seis endpoints, conteos y datos del se
 
 ## Endpoints
 
-| Método | Ruta                   | Resultado                                                  |
-| ------ | ---------------------- | ---------------------------------------------------------- |
-| GET    | `/api/health`          | `{ "data": { "status": "ok" } }`.                          |
-| GET    | `/api/students`        | Estudiantes ordenados por nombre y apellido; admite `?search=termino` por nombre, apellido o correo (sin distinguir mayúsculas). |
-| GET    | `/api/students/:id`    | Un estudiante por UUID.                                    |
-| GET    | `/api/topics`          | Temas ordenados por fecha de creación.                     |
-| GET    | `/api/assessments`     | Evaluaciones por fecha descendente, con estudiante y tema. |
-| GET    | `/api/assessments/:id` | Una evaluación con las mismas relaciones.                  |
+| Método | Ruta                     | Resultado                                                       |
+| ------ | ------------------------ | --------------------------------------------------------------- |
+| GET    | `/api/health`            | `{ "data": { "status": "ok" } }`.                               |
+| GET    | `/api/students`          | Estudiantes ordenados por nombre y apellido; admite `?search=termino` por nombre, apellido o correo (sin distinguir mayúsculas).      |
+| GET    | `/api/students/:id`      | Un estudiante por UUID.                                         |
+| GET    | `/api/topics`            | Temas ordenados por fecha de creación.                          |
+| GET    | `/api/assessments`       | Evaluaciones por fecha descendente, con estudiante y tema.      |
+| GET    | `/api/assessments/:id`   | Una evaluación con las mismas relaciones.                       |
+| GET    | `/api/analytics/summary` | Estadísticas colectivas; filtros opcionales `type` y `topicId`. |
 
 Las respuestas exitosas usan `{ "data": ... }`. Los errores usan `{ "error": { "code", "message", "details?" } }` y códigos `VALIDATION_ERROR`, `INVALID_JSON`, `ROUTE_NOT_FOUND`, `NOT_FOUND` o `INTERNAL_ERROR`. Los mensajes de API están en inglés y los errores inesperados no exponen internals.
 
-No hay endpoints de creación ni estadísticas. El listado de estudiantes admite búsqueda opcional por nombre, apellido y correo; los ejemplos completos están en [`docs/API.md`](docs/API.md).
+No hay endpoints de creación. El listado de estudiantes admite búsqueda opcional por nombre, apellido y correo; los ejemplos completos están en [`docs/API.md`](docs/API.md).
 
 ## Módulos y decisiones
 
@@ -86,10 +87,12 @@ No hay endpoints de creación ni estadísticas. El listado de estudiantes admite
 - `src/config/env.ts`: valida entorno con Zod.
 - `src/database/prisma.ts`: único `PrismaClient`, reutilizado mediante `PrismaPg`.
 - `src/modules/students` y `assessments`: rutas, controladores, servicios y validadores; Topics sólo necesita rutas y servicio.
+- `src/modules/analytics`: rutas, controlador, servicio, validador y tipos del resumen estadístico; calcula con agregaciones de Prisma en un número fijo de consultas.
 - `src/middlewares` y `src/utils`: formato de respuesta y errores compartidos.
 - `prisma/schema.prisma`: tres modelos, enum, UUID, relaciones restrictivas e índices.
 - `prisma/migrations`: migración SQL inicial manual con el `CHECK` de score entre 0 y 100.
 - `tests`: protección global, preparación de workers y contratos HTTP.
+
 
 ## Scripts
 
