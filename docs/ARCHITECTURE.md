@@ -21,7 +21,8 @@ learning-tracker-backend/
 │   ├── modules/
 │   │   ├── students/          # Consulta de estudiantes
 │   │   ├── topics/            # Consulta de temas
-│   │   └── assessments/       # Consulta con relaciones incluidas
+│   │   ├── assessments/       # Consulta con relaciones incluidas
+│   │   └── analytics/         # Estadísticas colectivas agregadas
 │   ├── routes/                # Registro modular de /api
 │   ├── utils/                 # Respuestas y errores HTTP
 │   ├── app.ts                 # Express sin escuchar puerto
@@ -33,7 +34,7 @@ learning-tracker-backend/
 └── package.json               # Scripts y dependencias autónomas
 ```
 
-Los módulos `recommendations` y `analytics` se crearán cuando se asignen esas funcionalidades. No se conservan archivos vacíos.
+Cada funcionalidad nueva se incorpora como un módulo propio dentro de `src/modules/`. No se conservan archivos vacíos.
 
 ## Contratos
 
